@@ -1298,3 +1298,15 @@ button {
 }
 
 
+/* REMOVE WHATSAPP ARROW COMPLETELY */
+
+.product-actions .whatsapp-inquiry::before,
+.product-actions .whatsapp-inquiry::after {
+  content: "" !important;
+  display: none !important;
+}
+
+.product-actions .whatsapp-inquiry {
+  background-image: none !important;
+}
+
