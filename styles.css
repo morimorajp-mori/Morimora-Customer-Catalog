@@ -1276,4 +1276,25 @@ button {
   }
 }
 
+/* Clean button labels - no icons or arrows */
+
+.product-actions .add-to-cart::before,
+.product-actions .add-to-cart::after,
+.product-actions .whatsapp-inquiry::before,
+.product-actions .whatsapp-inquiry::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Always stack buttons vertically */
+.product-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+.product-actions button {
+  width: 100% !important;
+}
+
 
