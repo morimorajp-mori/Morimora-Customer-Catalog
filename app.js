@@ -1,9 +1,9 @@
 
 const WHATSAPP_NUMBER = "60166633293";
 
-// Demo weekly offer end date.
-// Update this date every week when you change the weekly special.
-const WEEKLY_OFFER_END = new Date("2027-01-03T23:59:59+08:00");
+// Demo Flash Sale end date.
+// Update this date when starting a new promotion.
+const FLASH_SALE_END = new Date("2027-01-03T23:59:59+08:00");
 
 const products = [
   {
@@ -62,9 +62,11 @@ const products = [
   }
 ];
 
-const weeklyProduct = {
-  name: "Weekly Special Product",
-  description: "A little weekly treat, selected with love. Ask us for details and availability.",
+// Demo Flash Sale product.
+// Replace with your actual promotion details.
+const flashSaleProduct = {
+  name: "Flash Sale Product",
+  description: "A special little treat for your little one.",
   price: 15.90,
   originalPrice: 19.90,
   image: "🎀"
@@ -80,6 +82,8 @@ function whatsappLink(message) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
+// PRODUCT STOCK STATUS
+
 function stockStatus(stock) {
   if (stock <= 0) {
     return { text: "Out of Stock", className: "out" };
@@ -91,6 +95,8 @@ function stockStatus(stock) {
 
   return { text: "In Stock", className: "in" };
 }
+
+// PRODUCT DISPLAY
 
 function renderProducts() {
   const grid = document.getElementById("product-grid");
@@ -129,6 +135,7 @@ function renderProducts() {
 
         <div class="product-info">
           <p class="product-category">${product.category}</p>
+
           <h3>${product.name}</h3>
 
           <p class="product-price">${money(product.price)}</p>
@@ -142,12 +149,13 @@ function renderProducts() {
           </label>
 
           <select id="variant-${product.id}" class="variant-select">
-            ${product.variants.map(variant =>
-              `<option value="${variant}">${variant}</option>`
-            ).join("")}
+            ${product.variants.map(variant => `
+              <option value="${variant}">${variant}</option>
+            `).join("")}
           </select>
 
           <div class="product-actions">
+
             <button
               class="add-to-cart"
               data-add="${product.id}"
@@ -162,12 +170,15 @@ function renderProducts() {
             >
               Ask on WhatsApp ↗
             </button>
+
           </div>
         </div>
       </article>
     `;
   }).join("");
 }
+
+// WHATSAPP PRODUCT ENQUIRY
 
 function askAboutProduct(product, variant) {
   const message =
@@ -179,6 +190,8 @@ function askAboutProduct(product, variant) {
 
   window.open(whatsappLink(message), "_blank");
 }
+
+// SHOPPING CART
 
 function addToCart(product, variant) {
   if (product.stock <= 0) return;
@@ -213,7 +226,9 @@ function renderCart() {
   const subtotal = [...cart.values()]
     .reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
-  if (cartCount) cartCount.textContent = totalQuantity;
+  if (cartCount) {
+    cartCount.textContent = totalQuantity;
+  }
 
   if (!cartItems || !cartSummary) return;
 
@@ -224,6 +239,7 @@ function renderCart() {
   } else {
     cartItems.innerHTML = [...cart.entries()].map(([key, item]) => `
       <div class="cart-item">
+
         <div>
           <strong>${item.product.name}</strong>
           <p>${item.variant}</p>
@@ -231,10 +247,24 @@ function renderCart() {
         </div>
 
         <div class="cart-controls">
-          <button data-decrease="${key}" aria-label="Decrease quantity">−</button>
+
+          <button
+            data-decrease="${key}"
+            aria-label="Decrease quantity"
+          >−</button>
+
           <span>${item.quantity}</span>
-          <button data-increase="${key}" aria-label="Increase quantity">+</button>
-          <button data-remove="${key}" aria-label="Remove item">×</button>
+
+          <button
+            data-increase="${key}"
+            aria-label="Increase quantity"
+          >+</button>
+
+          <button
+            data-remove="${key}"
+            aria-label="Remove item"
+          >×</button>
+
         </div>
       </div>
     `).join("");
@@ -245,11 +275,16 @@ function renderCart() {
       <span>Subtotal</span>
       <strong>${money(subtotal)}</strong>
     </div>
+
     <p class="cart-note">
       Shipping fees and final order confirmation will be discussed on WhatsApp.
     </p>
-    <button id="checkout-whatsapp" class="checkout-button"
-      ${cart.size === 0 ? "disabled" : ""}>
+
+    <button
+      id="checkout-whatsapp"
+      class="checkout-button"
+      ${cart.size === 0 ? "disabled" : ""}
+    >
       Order via WhatsApp
     </button>
   `;
@@ -264,6 +299,8 @@ function closeCart() {
   const modal = document.getElementById("cart-modal");
   if (modal) modal.hidden = true;
 }
+
+// WHATSAPP CHECKOUT
 
 function checkoutWhatsApp() {
   if (cart.size === 0) return;
@@ -288,7 +325,9 @@ function checkoutWhatsApp() {
   window.open(whatsappLink(message), "_blank");
 }
 
-function renderWeeklyOffer() {
+// FLASH SALE
+
+function renderFlashSale() {
   const name = document.getElementById("weekly-name");
   const description = document.getElementById("weekly-description");
   const price = document.getElementById("weekly-price");
@@ -296,29 +335,50 @@ function renderWeeklyOffer() {
   const image = document.getElementById("weekly-image");
   const whatsapp = document.getElementById("weekly-whatsapp");
 
-  if (name) name.textContent = weeklyProduct.name;
-  if (description) description.textContent = weeklyProduct.description;
-  if (price) price.textContent = money(weeklyProduct.price);
-  if (originalPrice) originalPrice.textContent = money(weeklyProduct.originalPrice);
-  if (image) image.textContent = weeklyProduct.image;
+  if (name) name.textContent = flashSaleProduct.name;
+
+  if (description) {
+    description.textContent = flashSaleProduct.description;
+  }
+
+  if (price) {
+    price.textContent = money(flashSaleProduct.price);
+  }
+
+  if (originalPrice) {
+    originalPrice.textContent = money(flashSaleProduct.originalPrice);
+  }
+
+  if (image) {
+    image.textContent = flashSaleProduct.image;
+  }
 
   if (whatsapp) {
-    whatsapp.href = whatsappLink(
-      `Hello Morimora! I am interested in your Weekly Special Product. Is it available?`
-    );
+    whatsapp.addEventListener("click", () => {
+      const message =
+        `Hello Morimora! I am interested in your Flash Sale:\n\n` +
+        `Product: ${flashSaleProduct.name}\n` +
+        `Sale Price: ${money(flashSaleProduct.price)}\n` +
+        `Original Price: ${money(flashSaleProduct.originalPrice)}\n\n` +
+        `Is this offer still available?`;
+
+      window.open(whatsappLink(message), "_blank");
+    });
   }
 
   updateCountdown();
 }
 
+// FLASH SALE COUNTDOWN
+
 function updateCountdown() {
   const countdown = document.getElementById("weekly-countdown");
   if (!countdown) return;
 
-  const remaining = WEEKLY_OFFER_END.getTime() - Date.now();
+  const remaining = FLASH_SALE_END.getTime() - Date.now();
 
   if (remaining <= 0) {
-    countdown.textContent = "Weekly offer ended";
+    countdown.textContent = "Flash Sale ended";
     return;
   }
 
@@ -331,52 +391,81 @@ function updateCountdown() {
     `${days}d ${hours}h ${minutes}m ${seconds}s`;
 }
 
+// PAGE EVENTS
+
 function setupEvents() {
   document.addEventListener("click", event => {
+
     const addButton = event.target.closest("[data-add]");
+
     if (addButton) {
       const product = products.find(
         item => item.id === Number(addButton.dataset.add)
       );
+
+      if (!product) return;
+
       const select = document.getElementById(`variant-${product.id}`);
-      addToCart(product, select.value);
+
+      if (select) {
+        addToCart(product, select.value);
+      }
+
       return;
     }
 
     const inquiryButton = event.target.closest("[data-inquiry]");
+
     if (inquiryButton) {
       const product = products.find(
         item => item.id === Number(inquiryButton.dataset.inquiry)
       );
+
+      if (!product) return;
+
       const select = document.getElementById(`variant-${product.id}`);
-      askAboutProduct(product, select.value);
+
+      if (select) {
+        askAboutProduct(product, select.value);
+      }
+
       return;
     }
 
     const increaseButton = event.target.closest("[data-increase]");
+
     if (increaseButton) {
       const item = cart.get(increaseButton.dataset.increase);
+
       if (item && item.quantity < item.product.stock) {
         item.quantity++;
         renderCart();
       }
+
       return;
     }
 
     const decreaseButton = event.target.closest("[data-decrease]");
+
     if (decreaseButton) {
       const key = decreaseButton.dataset.decrease;
       const item = cart.get(key);
 
       if (item) {
         item.quantity--;
-        if (item.quantity <= 0) cart.delete(key);
+
+        if (item.quantity <= 0) {
+          cart.delete(key);
+        }
+
         renderCart();
       }
+
       return;
     }
 
     const removeButton = event.target.closest("[data-remove]");
+
     if (removeButton) {
       cart.delete(removeButton.dataset.remove);
       renderCart();
@@ -384,21 +473,28 @@ function setupEvents() {
     }
 
     const categoryLink = event.target.closest("[data-category-link]");
+
     if (categoryLink) {
       event.preventDefault();
-      selectedCategory = categoryLink.dataset.categoryLink;
+
+      selectedCategory =
+        categoryLink.dataset.categoryLink || "All";
 
       document.querySelectorAll(".category-chip").forEach(chip => {
         chip.classList.toggle(
           "active",
-          chip.dataset.categoryLink === selectedCategory
+          (chip.dataset.categoryLink || "All") === selectedCategory
         );
       });
 
       renderProducts();
 
       const mobileMenu = document.getElementById("mobile-menu");
-      if (mobileMenu) mobileMenu.hidden = true;
+
+      if (mobileMenu) {
+        mobileMenu.hidden = true;
+      }
+
       return;
     }
 
@@ -419,11 +515,15 @@ function setupEvents() {
 
     if (event.target.closest("#menu-toggle")) {
       const mobileMenu = document.getElementById("mobile-menu");
-      if (mobileMenu) mobileMenu.hidden = !mobileMenu.hidden;
+
+      if (mobileMenu) {
+        mobileMenu.hidden = !mobileMenu.hidden;
+      }
     }
   });
 
   const search = document.getElementById("search");
+
   if (search) {
     search.addEventListener("input", event => {
       searchTerm = event.target.value.trim().toLowerCase();
@@ -432,17 +532,22 @@ function setupEvents() {
   }
 
   const modal = document.getElementById("cart-modal");
+
   if (modal) {
     modal.addEventListener("click", event => {
-      if (event.target === modal) closeCart();
+      if (event.target === modal) {
+        closeCart();
+      }
     });
   }
 }
 
+// INITIALIZE
+
 document.addEventListener("DOMContentLoaded", () => {
   renderProducts();
   renderCart();
-  renderWeeklyOffer();
+  renderFlashSale();
   setupEvents();
 
   setInterval(updateCountdown, 1000);
