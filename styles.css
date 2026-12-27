@@ -1310,3 +1310,48 @@ button {
   background-image: none !important;
 }
 
+/* MORIMORA FINAL BUTTON FIX */
+
+.product-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+.product-actions .add-to-cart,
+.product-actions .whatsapp-inquiry {
+  width: 100% !important;
+  min-height: 48px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 13px 18px !important;
+  border-radius: 8px !important;
+  font-family: "DM Sans", sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px !important;
+}
+
+.product-actions .add-to-cart {
+  background: #687960 !important;
+  color: #ffffff !important;
+  border: 1px solid #687960 !important;
+}
+
+.product-actions .whatsapp-inquiry {
+  background: #f0f1e9 !important;
+  color: #52634c !important;
+  border: 1px solid #c9d0c0 !important;
+}
+
+/* Remove ALL icons and arrows */
+.product-actions .add-to-cart::before,
+.product-actions .add-to-cart::after,
+.product-actions .whatsapp-inquiry::before,
+.product-actions .whatsapp-inquiry::after {
+  content: none !important;
+  display: none !important;
+}
+
