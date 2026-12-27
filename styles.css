@@ -37,6 +37,8 @@ button {
   cursor: pointer;
 }
 
+/* ANNOUNCEMENT */
+
 .announcement {
   min-height: 30px;
   display: flex;
@@ -50,6 +52,8 @@ button {
   text-align: center;
   padding: 5px 10px;
 }
+
+/* HEADER */
 
 .site-header {
   position: sticky;
@@ -281,7 +285,7 @@ button {
   bottom: 17%;
 }
 
-/* WEEKLY SPECIAL */
+/* FLASH SALE */
 
 .weekly-wrap {
   padding: 4px 0 65px;
@@ -346,6 +350,12 @@ button {
   place-items: center;
   background: linear-gradient(145deg, #e9e2d6, #f3efe7);
   font-size: 105px;
+}
+
+.weekly-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .weekly-info {
@@ -518,8 +528,15 @@ button {
   height: 190px;
   display: grid;
   place-items: center;
+  overflow: hidden;
   background: #eee9df;
   font-size: 64px;
+}
+
+.product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .product-info {
@@ -529,14 +546,14 @@ button {
   padding: 16px;
 }
 
-.category {
+.product-category {
   color: #9a9084;
   font-size: 9px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
 
-.product-name {
+.product-info h3 {
   min-height: 44px;
   margin: 8px 0 5px;
   font-family: "Playfair Display", Georgia, serif;
@@ -546,21 +563,31 @@ button {
 }
 
 .product-price {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   font-size: 15px;
   font-weight: 600;
 }
 
-.stock {
+.product-price del {
+  color: #a59b8f;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.stock-status {
   margin: 9px 0 13px;
   color: var(--sage-dark);
   font-size: 11px;
 }
 
-.stock.low {
+.stock-status.low {
   color: #a56d3b;
 }
 
-.stock.out {
+.stock-status.out {
   color: #b06c65;
 }
 
@@ -574,56 +601,80 @@ button {
   width: 100%;
   padding: 10px;
   border: 1px solid var(--line);
+  border-radius: 6px;
   background: white;
   color: var(--ink);
   font-size: 11px;
 }
 
+/* PRODUCT ACTION BUTTONS */
+
 .product-actions {
-  display: flex;
-  gap: 7px;
-  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
 }
 
-.quantity {
-  width: 48px;
+.product-actions button {
   min-width: 0;
-  padding: 9px 6px;
-  border: 1px solid var(--line);
-  background: white;
-  color: var(--ink);
+  min-height: 44px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  cursor: pointer;
+  transition: all .25s ease;
 }
 
-.add-button {
-  flex: 1;
-  padding: 10px 6px;
-  border: 0;
-  background: var(--sage);
-  color: white;
-  font-size: 10px;
-}
+/* ADD TO BAG */
 
-.add-button:hover {
+.add-to-cart {
+  border: 1px solid var(--sage-dark);
   background: var(--sage-dark);
+  color: #fff;
 }
 
-.add-button:disabled {
-  background: #c9c4bb;
+.add-to-cart::before {
+  content: "♧ ";
+  font-size: 14px;
+}
+
+.add-to-cart:hover:not(:disabled) {
+  background: #4f6048;
+  border-color: #4f6048;
+  transform: translateY(-2px);
+}
+
+.add-to-cart:disabled {
+  opacity: .45;
   cursor: not-allowed;
 }
 
-.inquiry-button {
-  width: 100%;
-  margin-top: 8px;
-  padding: 10px 5px;
+/* WHATSAPP INQUIRY */
+
+.whatsapp-inquiry {
   border: 1px solid #aab49f;
-  background: transparent;
-  color: var(--sage-dark);
-  font-size: 10px;
+  background: #f1f3e9;
+  color: #536b4d;
 }
 
-.inquiry-button:hover {
-  background: #f0f2eb;
+.whatsapp-inquiry::before {
+  content: "✉ ";
+  font-size: 13px;
+}
+
+.whatsapp-inquiry::after {
+  content: " ↗";
+}
+
+.whatsapp-inquiry:hover {
+  background: #e4ebdd;
+  border-color: var(--sage-dark);
+  transform: translateY(-2px);
 }
 
 .catalog-note {
@@ -633,6 +684,13 @@ button {
   font-family: "Playfair Display", Georgia, serif;
   font-size: 14px;
   font-style: italic;
+}
+
+.empty-message {
+  grid-column: 1 / -1;
+  padding: 30px 10px;
+  color: var(--muted);
+  text-align: center;
 }
 
 /* FOOTER */
@@ -726,35 +784,35 @@ button {
   font-size: 25px;
 }
 
-.cart-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
+.cart-item {
+  display: flex;
+  justify-content: space-between;
   gap: 12px;
   padding: 16px 0;
   border-bottom: 1px solid var(--line);
   font-size: 12px;
 }
 
-.cart-row small {
-  display: block;
-  margin-top: 6px;
+.cart-item p {
+  margin: 5px 0;
   color: var(--muted);
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
 .cart-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 7px;
 }
 
 .cart-controls button {
-  padding: 5px 9px;
+  min-width: 28px;
+  padding: 5px 8px;
   border: 1px solid var(--line);
+  border-radius: 5px;
   background: white;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .cart-total {
@@ -764,19 +822,35 @@ button {
   font-weight: 600;
 }
 
+.cart-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
 .checkout-button {
   width: 100%;
   padding: 14px;
   border: 0;
+  border-radius: 8px;
   background: var(--sage-dark);
   color: white;
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: .8px;
   text-transform: uppercase;
 }
 
-.empty-cart,
-.fine-print {
+.checkout-button:hover:not(:disabled) {
+  background: #4f6048;
+}
+
+.checkout-button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.empty-cart {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.7;
@@ -983,7 +1057,7 @@ button {
     padding: 10px;
   }
 
-  .product-name {
+  .product-info h3 {
     min-height: 40px;
     font-size: 16px;
   }
@@ -992,7 +1066,7 @@ button {
     font-size: 14px;
   }
 
-  .stock {
+  .stock-status {
     font-size: 10px;
     margin: 7px 0 10px;
   }
@@ -1002,20 +1076,16 @@ button {
     font-size: 10px;
   }
 
-  .quantity {
-    width: 39px;
-    padding: 8px 4px;
-    font-size: 11px;
+  .product-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding-top: 12px;
   }
 
-  .add-button {
-    font-size: 9px;
-    padding: 8px 3px;
-  }
-
-  .inquiry-button {
-    font-size: 9px;
-    padding: 9px 4px;
+  .product-actions button {
+    width: 100%;
+    min-height: 42px;
+    font-size: 10px;
   }
 
   .catalog-note {
@@ -1056,12 +1126,13 @@ button {
     padding: 8px;
   }
 
-  .product-name {
+  .product-info h3 {
     font-size: 14px;
   }
 
-  .add-button {
-    font-size: 8px;
+  .product-actions button {
+    font-size: 9px;
   }
 }
+
 
