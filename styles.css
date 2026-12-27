@@ -1183,4 +1183,97 @@ button {
   }
 }
 
+/* =========================================
+   MORIMORA PRODUCT BUTTON REDESIGN
+   ========================================= */
+
+/* Stack buttons vertically */
+.product-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin-top: 18px !important;
+}
+
+/* Shared button styling */
+.product-actions .add-to-cart,
+.product-actions .whatsapp-inquiry {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 13px 18px !important;
+  border-radius: 8px !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px !important;
+  cursor: pointer !important;
+  transition: all 0.25s ease !important;
+  box-sizing: border-box !important;
+}
+
+/* Add to Bag */
+.product-actions .add-to-cart {
+  background: #687960 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #687960 !important;
+}
+
+.product-actions .add-to-cart::before {
+  content: "♧";
+  margin-right: 9px;
+  font-size: 17px;
+}
+
+.product-actions .add-to-cart:hover {
+  background: #52634C !important;
+  border-color: #52634C !important;
+  transform: translateY(-2px);
+}
+
+/* Disabled / out of stock */
+.product-actions .add-to-cart:disabled {
+  background: #D8D5CC !important;
+  color: #88847A !important;
+  border-color: #D8D5CC !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+/* WhatsApp enquiry */
+.product-actions .whatsapp-inquiry {
+  background: #F0F1E9 !important;
+  color: #52634C !important;
+  border: 1px solid #C9D0C0 !important;
+}
+
+.product-actions .whatsapp-inquiry::before {
+  content: "☏";
+  margin-right: 9px;
+  font-size: 17px;
+}
+
+.product-actions .whatsapp-inquiry:hover {
+  background: #E2E8DA !important;
+  border-color: #AAB69F !important;
+  transform: translateY(-2px);
+}
+
+/* Mobile button layout */
+@media (max-width: 760px) {
+  .product-actions {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .product-actions button {
+    width: 100% !important;
+    min-height: 46px !important;
+    font-size: 13px !important;
+  }
+}
+
 
