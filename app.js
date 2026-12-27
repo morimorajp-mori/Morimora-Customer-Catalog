@@ -304,7 +304,7 @@ function renderProducts() {
               class="whatsapp-inquiry"
               data-inquiry="${product.id}"
             >
-              WhatsApp ↗
+              WhatsApp
             </button>
 
           </div>
