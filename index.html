@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fbf8f1">
+  <title>Morimora Baby Shop | Customer Catalog</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header" id="home">
+  <a class="brand" href="#home">
+    <span>MORIMORA</span>
+    <small>BABY SHOP</small>
+  </a>
+
+  <nav class="desktop-nav">
+    <a href="#home">HOME</a>
+    <a href="#weekly-special">WEEKLY SPECIAL</a>
+    <a href="#catalog">SHOP ALL</a>
+    <a href="#catalog" data-category-link="Bath Essentials">BATH</a>
+    <a href="#catalog" data-category-link="Feeding Essentials">FEEDING</a>
+    <a href="#catalog" data-category-link="Baby Clothing">CLOTHING</a>
+  </nav>
+
+  <button class="menu-button" id="menu-toggle">☰</button>
+  <button class="bag-button" id="open-cart">🛍 Bag <span id="cart-count">0</span></button>
+</header>
+
+<nav class="mobile-menu" id="mobile-menu" hidden>
+  <a href="#home">Home</a>
+  <a href="#weekly-special">Weekly Special</a>
+  <a href="#catalog" data-category-link="">Shop All Products</a>
+  <a href="#catalog" data-category-link="Bath Essentials">Bath Essentials</a>
+  <a href="#catalog" data-category-link="Feeding Essentials">Feeding Essentials</a>
+  <a href="#catalog" data-category-link="Baby Clothing">Baby Clothing</a>
+</nav>
+
+<main class="page">
+
+<section class="intro">
+  <p class="eyebrow">Little essentials, made with love</p>
+  <h1>Find something lovely.</h1>
+  <p>Thoughtful everyday essentials for your little one. Browse our collection and order with us through WhatsApp.</p>
+</section>
+
+<section class="weekly-section" id="weekly-special">
+  <p class="eyebrow">A little treat for this week</p>
+  <h2>Weekly Special</h2>
+  <p>One selected special product every week.</p>
+
+  <article class="weekly-card">
+    <div class="weekly-image" id="weekly-image">🎀</div>
+    <div class="weekly-info">
+      <span class="deal-tag">This week's featured product</span>
+      <div class="countdown" id="weekly-countdown">Offer ends in --</div>
+      <h3 id="weekly-name">Weekly Special Product</h3>
+      <p id="weekly-description">Our selected special for this week.</p>
+      <div class="weekly-prices">
+        <strong id="weekly-price">RM 15.90</strong>
+        <del id="weekly-original-price">RM 19.90</del>
+      </div>
+      <p>Order this weekly special via WhatsApp.</p>
+      <button class="whatsapp-button" id="weekly-whatsapp">Order via WhatsApp</button>
+    </div>
+  </article>
+</section>
+
+<section class="catalog-section" id="catalog">
+  <div class="catalog-heading">
+    <h2>Shop the Collection</h2>
+    <input id="search" type="search" placeholder="Search products...">
+  </div>
+  <div class="product-grid" id="product-grid"></div>
+</section>
+
+</main>
+
+<footer>Morimora Baby Shop · Growing Together, Every Little Moment.</footer>
+
+<div class="modal-backdrop" id="cart-modal" hidden>
+  <section class="cart-panel">
+    <div class="cart-header">
+      <h2>Your Shopping Bag</h2>
+      <button id="close-cart">×</button>
+    </div>
+    <div id="cart-items"></div>
+    <div id="cart-summary"></div>
+  </section>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
