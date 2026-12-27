@@ -1,4 +1,15 @@
+// SUPABASE CONNECTION
 
+const SUPABASE_URL =
+  "https://rkxadxjvemyjutyprxdx.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_RKh8zePYNdxrtPfGSZIbgQ_u6I7a7Xo";
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 const WHATSAPP_NUMBER = "60166633293";
 
 // Demo Flash Sale end date.
