@@ -4,7 +4,9 @@
    SUPABASE CUSTOMER CATALOG
 ========================================= */
 
-// SUPABASE CONNECTION
+// =========================================
+// 1. SUPABASE CONNECTION
+// =========================================
 
 const SUPABASE_URL =
   "https://rkxadxjvemyjutyprxdx.supabase.co";
@@ -12,16 +14,16 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
   "sb_publishable_RKh8zePYNdxrtPfGSZIbgQ_u6I7a7Xo";
 
-const supabase = window.supabase.createClient(
+const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-// SHOP SETTINGS
+// =========================================
+// 2. SHOP SETTINGS
+// =========================================
 
 const WHATSAPP_NUMBER = "60166633293";
-
-// PRODUCT DATA
 
 let products = [];
 let flashSaleProduct = null;
@@ -30,7 +32,9 @@ let cart = new Map();
 let selectedCategory = "All";
 let searchTerm = "";
 
-// HELPERS
+// =========================================
+// 3. HELPER FUNCTIONS
+// =========================================
 
 const money = amount =>
   `RM ${Number(amount || 0).toFixed(2)}`;
@@ -50,7 +54,7 @@ function whatsappLink(message) {
 }
 
 // =========================================
-// LOAD PRODUCTS FROM SUPABASE
+// 4. LOAD PRODUCTS FROM SUPABASE
 // =========================================
 
 async function loadProducts() {
@@ -60,80 +64,93 @@ async function loadProducts() {
     grid.innerHTML = "<p>Loading products...</p>";
   }
 
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("is_active", true)
-    .order("created_at", { ascending: false });
+  try {
+    const { data, error } = await supabaseClient
+      .from("products")
+      .select("*")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
 
-  if (error) {
-    console.error("Product loading error:", error);
+    if (error) {
+      console.error("Product loading error:", error);
+      if (grid) {
+        grid.innerHTML =
+          "<p>Unable to load products. Please try again later.</p>";
+      }
+      return;
+    }
+
+    // Load currently active Flash Sale products
+    const { data: saleData, error: saleError } =
+      await supabaseClient
+        .from("active_flash_sale_products")
+        .select("*");
+
+    if (saleError) {
+      console.error("Flash Sale loading error:", saleError);
+    }
+
+    const activeSales = saleData || [];
+
+    const saleMap = new Map(
+      activeSales.map(item => [String(item.id), item])
+    );
+
+    products = (data || []).map(item => {
+      const sale = saleMap.get(String(item.id));
+
+      return {
+        id: item.id,
+        name: item.name,
+        description: item.description || "",
+        category: item.category,
+        price: Number(item.price),
+        originalPrice: item.original_price !== null
+          ? Number(item.original_price)
+          : null,
+        stock: Number(item.stock),
+        image: item.image_url || "",
+        variants: Array.isArray(item.variants)
+          ? item.variants
+          : [],
+        isFlashSale: Boolean(sale),
+        flashSalePrice: sale
+          ? Number(sale.flash_sale_price)
+          : null,
+        flashSaleEnd: sale
+          ? sale.flash_sale_end
+          : null
+      };
+    });
+
+    renderProducts();
+
+    // Show the first active Flash Sale product
+    flashSaleProduct = activeSales.length
+      ? activeSales[0]
+      : null;
+
+    renderFlashSale();
+
+  } catch (error) {
+    console.error("Unexpected loading error:", error);
 
     if (grid) {
       grid.innerHTML =
-        "<p>Unable to load products. Please try again later.</p>";
+        "<p>Unable to connect. Please refresh the page.</p>";
     }
-
-    return;
   }
-
-  // Load active Flash Sale products
-  const { data: saleData, error: saleError } = await supabase
-    .from("active_flash_sale_products")
-    .select("*");
-
-  if (saleError) {
-    console.error("Flash Sale loading error:", saleError);
-  }
-
-  const activeSales = saleData || [];
-
-  // Map active Flash Sale prices to normal products
-  const saleMap = new Map(
-    activeSales.map(item => [String(item.id), item])
-  );
-
-  products = (data || []).map(item => {
-    const sale = saleMap.get(String(item.id));
-
-    return {
-      id: item.id,
-      name: item.name,
-      description: item.description || "",
-      category: item.category,
-      price: Number(item.price),
-      originalPrice: item.original_price,
-      stock: Number(item.stock),
-      image: item.image_url || "",
-      variants: Array.isArray(item.variants)
-        ? item.variants
-        : [],
-      isFlashSale: Boolean(sale),
-      flashSalePrice: sale
-        ? Number(sale.flash_sale_price)
-        : null,
-      flashSaleEnd: sale
-        ? sale.flash_sale_end
-        : null
-    };
-  });
-
-  renderProducts();
-
-  // Load the main Flash Sale section
-  flashSaleProduct = activeSales.length
-    ? activeSales[0]
-    : null;
-
-  renderFlashSale();
 }
 
 // =========================================
-// PRODUCT PRICE
+// 5. PRODUCT PRICE
 // =========================================
 
 function getProductPrice(product) {
-  if (product.isFlashSale && product.flashSalePrice !== null) {
+  if (
+    product.isFlashSale &&
+    product.flashSalePrice !== null
+  ) {
     return product.flashSalePrice;
   }
 
@@ -141,7 +158,7 @@ function getProductPrice(product) {
 }
 
 // =========================================
-// PRODUCT STOCK STATUS
+// 6. PRODUCT STOCK STATUS
 // =========================================
 
 function stockStatus(stock) {
@@ -166,7 +183,7 @@ function stockStatus(stock) {
 }
 
 // =========================================
-// PRODUCT DISPLAY
+// 7. DISPLAY PRODUCTS
 // =========================================
 
 function renderProducts() {
@@ -203,14 +220,24 @@ function renderProducts() {
     const currentPrice = getProductPrice(product);
 
     const imageHTML = product.image
-      ? `<img src="${escapeHTML(product.image)}"
+      ? `<img
+          src="${escapeHTML(product.image)}"
           alt="${escapeHTML(product.name)}"
-          loading="lazy">`
+          loading="lazy"
+        >`
       : `<span>🧸</span>`;
 
-    const saleHTML = product.isFlashSale
-      ? `<del>${money(product.price)}</del>`
-      : "";
+    // Display original price when available
+    const comparePrice = product.isFlashSale
+      ? product.price
+      : product.originalPrice;
+
+    const saleHTML =
+      comparePrice !== null &&
+      comparePrice !== undefined &&
+      comparePrice > currentPrice
+        ? `<del>${money(comparePrice)}</del>`
+        : "";
 
     const variants = product.variants.length
       ? product.variants
@@ -289,7 +316,7 @@ function renderProducts() {
 }
 
 // =========================================
-// WHATSAPP PRODUCT ENQUIRY
+// 8. WHATSAPP PRODUCT ENQUIRY
 // =========================================
 
 function askAboutProduct(product, variant) {
@@ -304,7 +331,7 @@ function askAboutProduct(product, variant) {
 }
 
 // =========================================
-// SHOPPING CART
+// 9. SHOPPING CART
 // =========================================
 
 function addToCart(product, variant) {
@@ -415,18 +442,16 @@ function renderCart() {
 
 function openCart() {
   const modal = document.getElementById("cart-modal");
-
   if (modal) modal.hidden = false;
 }
 
 function closeCart() {
   const modal = document.getElementById("cart-modal");
-
   if (modal) modal.hidden = true;
 }
 
 // =========================================
-// WHATSAPP CHECKOUT
+// 10. WHATSAPP CHECKOUT
 // =========================================
 
 function checkoutWhatsApp() {
@@ -459,7 +484,7 @@ function checkoutWhatsApp() {
 }
 
 // =========================================
-// FLASH SALE
+// 11. FLASH SALE DISPLAY
 // =========================================
 
 function renderFlashSale() {
@@ -472,16 +497,20 @@ function renderFlashSale() {
 
   if (!flashSaleProduct) {
     if (name) name.textContent = "No Active Flash Sale";
+
     if (description) {
       description.textContent =
         "Stay tuned for our next special offer.";
     }
+
     if (price) price.textContent = "";
     if (originalPrice) originalPrice.textContent = "";
     if (image) image.textContent = "🎀";
+
     if (whatsapp) whatsapp.hidden = true;
 
-    const countdown = document.getElementById("weekly-countdown");
+    const countdown =
+      document.getElementById("weekly-countdown");
 
     if (countdown) {
       countdown.textContent = "Coming soon";
@@ -498,10 +527,13 @@ function renderFlashSale() {
 
   if (description) {
     description.textContent =
-      flashSaleProduct.description || "A special little treat for your little one.";
+      flashSaleProduct.description ||
+      "A special little treat for your little one.";
   }
 
-  if (price) price.textContent = money(salePrice);
+  if (price) {
+    price.textContent = money(salePrice);
+  }
 
   if (originalPrice) {
     originalPrice.textContent = money(original);
@@ -509,9 +541,11 @@ function renderFlashSale() {
 
   if (image) {
     image.innerHTML = flashSaleProduct.image_url
-      ? `<img src="${escapeHTML(flashSaleProduct.image_url)}"
-           alt="${escapeHTML(productName)}"
-           loading="lazy">`
+      ? `<img
+          src="${escapeHTML(flashSaleProduct.image_url)}"
+          alt="${escapeHTML(productName)}"
+          loading="lazy"
+        >`
       : "🎀";
   }
 
@@ -534,7 +568,7 @@ function renderFlashSale() {
 }
 
 // =========================================
-// FLASH SALE COUNTDOWN
+// 12. FLASH SALE COUNTDOWN
 // =========================================
 
 function updateCountdown() {
@@ -556,7 +590,6 @@ function updateCountdown() {
   if (remaining <= 0) {
     countdown.textContent = "Flash Sale ended";
 
-    // Refresh data to remove expired sale
     if (!updateCountdown.refreshing) {
       updateCountdown.refreshing = true;
 
@@ -578,7 +611,7 @@ function updateCountdown() {
 }
 
 // =========================================
-// PAGE EVENTS
+// 13. PAGE EVENTS
 // =========================================
 
 function setupEvents() {
@@ -736,7 +769,7 @@ function setupEvents() {
 }
 
 // =========================================
-// INITIALIZE WEBSITE
+// 14. INITIALIZE WEBSITE
 // =========================================
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -747,5 +780,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   setInterval(updateCountdown, 1000);
 });
+
 
 
