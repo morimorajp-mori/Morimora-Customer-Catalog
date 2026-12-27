@@ -73,10 +73,12 @@ async function loadProducts() {
 
     if (error) {
       console.error("Product loading error:", error);
+
       if (grid) {
         grid.innerHTML =
           "<p>Unable to load products. Please try again later.</p>";
       }
+
       return;
     }
 
@@ -105,18 +107,24 @@ async function loadProducts() {
         description: item.description || "",
         category: item.category,
         price: Number(item.price),
+
         originalPrice: item.original_price !== null
           ? Number(item.original_price)
           : null,
+
         stock: Number(item.stock),
         image: item.image_url || "",
+
         variants: Array.isArray(item.variants)
           ? item.variants
           : [],
+
         isFlashSale: Boolean(sale),
+
         flashSalePrice: sale
           ? Number(sale.flash_sale_price)
           : null,
+
         flashSaleEnd: sale
           ? sale.flash_sale_end
           : null
@@ -212,6 +220,7 @@ function renderProducts() {
         No products found. Please try another search.
       </p>
     `;
+
     return;
   }
 
@@ -442,11 +451,13 @@ function renderCart() {
 
 function openCart() {
   const modal = document.getElementById("cart-modal");
+
   if (modal) modal.hidden = false;
 }
 
 function closeCart() {
   const modal = document.getElementById("cart-modal");
+
   if (modal) modal.hidden = true;
 }
 
@@ -780,6 +791,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   setInterval(updateCountdown, 1000);
 });
+
 
 
 
