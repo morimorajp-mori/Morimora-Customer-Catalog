@@ -1,136 +1,324 @@
 
 const WHATSAPP_NUMBER = "60166633293";
-const LOW_STOCK_THRESHOLD = 1;
 
-const WEEKLY_OFFER_END = new Date("2027-01-03T23:59:59+08:00").getTime();
-
-const weeklyOffer = {
-  id: "W001",
-  name: "Weekly Special Product",
-  description: "Our selected special for this week.",
-  price: 15.90,
-  originalPrice: 19.90,
-  emoji: "🎀"
-};
+// Demo weekly offer end date.
+// Update this date every week when you change the weekly special.
+const WEEKLY_OFFER_END = new Date("2027-01-03T23:59:59+08:00");
 
 const products = [
   {
-    id: "P001",
+    id: 1,
     name: "Baby Cotton Towel",
     category: "Bath Essentials",
     price: 19.90,
     stock: 25,
-    emoji: "🧺",
-    variants: ["50 × 70 cm", "70 × 80 cm"]
+    image: "🧺",
+    variants: ["50 × 70cm", "70 × 80cm"]
   },
   {
-    id: "P002",
+    id: 2,
     name: "Waterproof Baby Bib",
     category: "Feeding Essentials",
     price: 5.90,
     stock: 1,
-    emoji: "🍼",
+    image: "🍼",
     variants: ["Style A", "Style B"]
   },
   {
-    id: "P003",
+    id: 3,
     name: "Baby Socks Set",
     category: "Baby Clothing",
     price: 11.90,
     stock: 40,
-    emoji: "🧦",
+    image: "🧦",
     variants: ["Small", "Medium", "Large"]
   },
   {
-    id: "P004",
+    id: 4,
     name: "Baby Clothing",
     category: "Baby Clothing",
     price: 29.90,
     stock: 0,
-    emoji: "👕",
+    image: "👕",
     variants: ["0–3 months", "3–6 months", "6–9 months"]
   },
   {
-    id: "P005",
+    id: 5,
     name: "Soft Baby Washcloth",
     category: "Bath Essentials",
     price: 8.90,
     stock: 3,
-    emoji: "🧼",
+    image: "🧼",
     variants: ["Single", "Pack of 3"]
   },
   {
-    id: "P006",
+    id: 6,
     name: "Cotton Baby Mittens",
     category: "Baby Clothing",
     price: 7.90,
     stock: 18,
-    emoji: "🧤",
+    image: "🧤",
     variants: ["Newborn", "Standard"]
   }
 ];
 
-const cart = new Map();
+const weeklyProduct = {
+  name: "Weekly Special Product",
+  description: "A little weekly treat, selected with love. Ask us for details and availability.",
+  price: 15.90,
+  originalPrice: 19.90,
+  image: "🎀"
+};
 
-const money = value => `RM ${Number(value).toFixed(2)}`;
+let cart = new Map();
+let selectedCategory = "All";
+let searchTerm = "";
 
-function stockStatus(stock) {
-  if (stock <= 0) {
-    return { label: "Out of Stock", className: "out" };
-  }
+const money = amount => `RM ${amount.toFixed(2)}`;
 
-  if (stock <= LOW_STOCK_THRESHOLD) {
-    return { label: `Low Stock · ${stock} left`, className: "low" };
-  }
-
-  return { label: "In Stock", className: "" };
-}
-
-function whatsappUrl(message) {
+function whatsappLink(message) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
-function askAboutProduct(product) {
-  const message = [
-    "Hello Morimora Baby Shop!",
-    "I would like to ask about this product:",
-    "",
-    `Product: ${product.name}`,
-    `Price: ${money(product.price)}`,
-    "Please confirm availability. Thank you!"
-  ].join("\n");
+function stockStatus(stock) {
+  if (stock <= 0) {
+    return { text: "Out of Stock", className: "out" };
+  }
 
-  window.open(whatsappUrl(message), "_blank");
+  if (stock <= 1) {
+    return { text: `Low Stock · ${stock} left`, className: "low" };
+  }
+
+  return { text: "In Stock", className: "in" };
+}
+
+function renderProducts() {
+  const grid = document.getElementById("product-grid");
+  if (!grid) return;
+
+  const filtered = products.filter(product => {
+    const matchesCategory =
+      selectedCategory === "All" ||
+      product.category === selectedCategory;
+
+    const searchContent =
+      `${product.name} ${product.category}`.toLowerCase();
+
+    const matchesSearch = searchContent.includes(searchTerm);
+
+    return matchesCategory && matchesSearch;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = `
+      <p class="empty-message">
+        No products found. Please try another search.
+      </p>
+    `;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(product => {
+    const status = stockStatus(product.stock);
+
+    return `
+      <article class="product-card">
+        <div class="product-image">
+          <span>${product.image}</span>
+        </div>
+
+        <div class="product-info">
+          <p class="product-category">${product.category}</p>
+          <h3>${product.name}</h3>
+
+          <p class="product-price">${money(product.price)}</p>
+
+          <p class="stock-status ${status.className}">
+            ${status.text}
+          </p>
+
+          <label class="variant-label" for="variant-${product.id}">
+            Select option
+          </label>
+
+          <select id="variant-${product.id}" class="variant-select">
+            ${product.variants.map(variant =>
+              `<option value="${variant}">${variant}</option>`
+            ).join("")}
+          </select>
+
+          <div class="product-actions">
+            <button
+              class="add-to-cart"
+              data-add="${product.id}"
+              ${product.stock <= 0 ? "disabled" : ""}
+            >
+              Add to Bag
+            </button>
+
+            <button
+              class="whatsapp-inquiry"
+              data-inquiry="${product.id}"
+            >
+              Ask on WhatsApp ↗
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function askAboutProduct(product, variant) {
+  const message =
+    `Hello Morimora! I would like to enquire about:\n\n` +
+    `Product: ${product.name}\n` +
+    `Option: ${variant}\n` +
+    `Price: ${money(product.price)}\n\n` +
+    `Is this item available?`;
+
+  window.open(whatsappLink(message), "_blank");
+}
+
+function addToCart(product, variant) {
+  if (product.stock <= 0) return;
+
+  const key = `${product.id}::${variant}`;
+  const existing = cart.get(key);
+  const currentQty = existing ? existing.quantity : 0;
+
+  if (currentQty >= product.stock) {
+    alert("Sorry, the available stock limit has been reached.");
+    return;
+  }
+
+  cart.set(key, {
+    product,
+    variant,
+    quantity: currentQty + 1
+  });
+
+  renderCart();
+  openCart();
+}
+
+function renderCart() {
+  const cartItems = document.getElementById("cart-items");
+  const cartCount = document.getElementById("cart-count");
+  const cartSummary = document.getElementById("cart-summary");
+
+  const totalQuantity = [...cart.values()]
+    .reduce((sum, item) => sum + item.quantity, 0);
+
+  const subtotal = [...cart.values()]
+    .reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+
+  if (cartCount) cartCount.textContent = totalQuantity;
+
+  if (!cartItems || !cartSummary) return;
+
+  if (cart.size === 0) {
+    cartItems.innerHTML = `
+      <p class="empty-cart">Your bag is currently empty.</p>
+    `;
+  } else {
+    cartItems.innerHTML = [...cart.entries()].map(([key, item]) => `
+      <div class="cart-item">
+        <div>
+          <strong>${item.product.name}</strong>
+          <p>${item.variant}</p>
+          <p>${money(item.product.price)} each</p>
+        </div>
+
+        <div class="cart-controls">
+          <button data-decrease="${key}" aria-label="Decrease quantity">−</button>
+          <span>${item.quantity}</span>
+          <button data-increase="${key}" aria-label="Increase quantity">+</button>
+          <button data-remove="${key}" aria-label="Remove item">×</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  cartSummary.innerHTML = `
+    <div class="cart-total">
+      <span>Subtotal</span>
+      <strong>${money(subtotal)}</strong>
+    </div>
+    <p class="cart-note">
+      Shipping fees and final order confirmation will be discussed on WhatsApp.
+    </p>
+    <button id="checkout-whatsapp" class="checkout-button"
+      ${cart.size === 0 ? "disabled" : ""}>
+      Order via WhatsApp
+    </button>
+  `;
+}
+
+function openCart() {
+  const modal = document.getElementById("cart-modal");
+  if (modal) modal.hidden = false;
+}
+
+function closeCart() {
+  const modal = document.getElementById("cart-modal");
+  if (modal) modal.hidden = true;
+}
+
+function checkoutWhatsApp() {
+  if (cart.size === 0) return;
+
+  const lines = [...cart.values()].map(item =>
+    `• ${item.product.name}\n` +
+    `  Option: ${item.variant}\n` +
+    `  Qty: ${item.quantity}\n` +
+    `  Amount: ${money(item.product.price * item.quantity)}`
+  );
+
+  const subtotal = [...cart.values()]
+    .reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+
+  const message =
+    `Hello Morimora! I would like to place an order:\n\n` +
+    `${lines.join("\n\n")}\n\n` +
+    `Subtotal: ${money(subtotal)}\n\n` +
+    `Please confirm availability, shipping fees and payment details.\n` +
+    `I understand that this order is not confirmed until Morimora replies.`;
+
+  window.open(whatsappLink(message), "_blank");
 }
 
 function renderWeeklyOffer() {
-  document.getElementById("weekly-name").textContent = weeklyOffer.name;
-  document.getElementById("weekly-description").textContent = weeklyOffer.description;
-  document.getElementById("weekly-price").textContent = money(weeklyOffer.price);
-  document.getElementById("weekly-original-price").textContent = money(weeklyOffer.originalPrice);
-  document.getElementById("weekly-image").textContent = weeklyOffer.emoji;
+  const name = document.getElementById("weekly-name");
+  const description = document.getElementById("weekly-description");
+  const price = document.getElementById("weekly-price");
+  const originalPrice = document.getElementById("weekly-original-price");
+  const image = document.getElementById("weekly-image");
+  const whatsapp = document.getElementById("weekly-whatsapp");
 
-  document.getElementById("weekly-whatsapp").addEventListener("click", () => {
-    const message = [
-      "Hello Morimora Baby Shop!",
-      "I would like to order the Weekly Special:",
-      "",
-      `Product: ${weeklyOffer.name}`,
-      `Price: ${money(weeklyOffer.price)}`,
-      "Please confirm availability and payment details. Thank you!"
-    ].join("\n");
+  if (name) name.textContent = weeklyProduct.name;
+  if (description) description.textContent = weeklyProduct.description;
+  if (price) price.textContent = money(weeklyProduct.price);
+  if (originalPrice) originalPrice.textContent = money(weeklyProduct.originalPrice);
+  if (image) image.textContent = weeklyProduct.image;
 
-    window.open(whatsappUrl(message), "_blank");
-  });
+  if (whatsapp) {
+    whatsapp.href = whatsappLink(
+      `Hello Morimora! I am interested in your Weekly Special Product. Is it available?`
+    );
+  }
+
+  updateCountdown();
 }
 
 function updateCountdown() {
-  const element = document.getElementById("weekly-countdown");
-  const remaining = WEEKLY_OFFER_END - Date.now();
+  const countdown = document.getElementById("weekly-countdown");
+  if (!countdown) return;
+
+  const remaining = WEEKLY_OFFER_END.getTime() - Date.now();
 
   if (remaining <= 0) {
-    element.textContent = "Offer ended";
-    document.getElementById("weekly-whatsapp").disabled = true;
+    countdown.textContent = "Weekly offer ended";
     return;
   }
 
@@ -139,303 +327,124 @@ function updateCountdown() {
   const minutes = Math.floor((remaining % 3600000) / 60000);
   const seconds = Math.floor((remaining % 60000) / 1000);
 
-  element.textContent =
-    `Offer ends in ${days}d ` +
-    `${String(hours).padStart(2, "0")}h ` +
-    `${String(minutes).padStart(2, "0")}m ` +
-    `${String(seconds).padStart(2, "0")}s`;
+  countdown.textContent =
+    `${days}d ${hours}h ${minutes}m ${seconds}s`;
 }
 
-function renderProducts(list = products) {
-  const query = document.getElementById("search").value.toLowerCase();
+function setupEvents() {
+  document.addEventListener("click", event => {
+    const addButton = event.target.closest("[data-add]");
+    if (addButton) {
+      const product = products.find(
+        item => item.id === Number(addButton.dataset.add)
+      );
+      const select = document.getElementById(`variant-${product.id}`);
+      addToCart(product, select.value);
+      return;
+    }
 
-  const filtered = list.filter(product =>
-    `${product.name} ${product.category}`.toLowerCase().includes(query)
-  );
+    const inquiryButton = event.target.closest("[data-inquiry]");
+    if (inquiryButton) {
+      const product = products.find(
+        item => item.id === Number(inquiryButton.dataset.inquiry)
+      );
+      const select = document.getElementById(`variant-${product.id}`);
+      askAboutProduct(product, select.value);
+      return;
+    }
 
-  const grid = document.getElementById("product-grid");
+    const increaseButton = event.target.closest("[data-increase]");
+    if (increaseButton) {
+      const item = cart.get(increaseButton.dataset.increase);
+      if (item && item.quantity < item.product.stock) {
+        item.quantity++;
+        renderCart();
+      }
+      return;
+    }
 
-  grid.innerHTML = filtered.map(product => {
-    const status = stockStatus(product.stock);
+    const decreaseButton = event.target.closest("[data-decrease]");
+    if (decreaseButton) {
+      const key = decreaseButton.dataset.decrease;
+      const item = cart.get(key);
 
-    const options = product.variants.map(variant =>
-      `<option value="${variant}">${variant}</option>`
-    ).join("");
+      if (item) {
+        item.quantity--;
+        if (item.quantity <= 0) cart.delete(key);
+        renderCart();
+      }
+      return;
+    }
 
-    return `
-      <article class="product-card">
-        <div class="product-image">${product.emoji}</div>
-
-        <div class="product-info">
-          <div class="category">${product.category}</div>
-
-          <h3 class="product-name">${product.name}</h3>
-
-          <div class="product-price">${money(product.price)}</div>
-
-          <p class="stock ${status.className}">
-            ${status.label}
-          </p>
-
-          <label class="variant-label" for="variant-${product.id}">
-            Style / Size
-          </label>
-
-          <select class="variant-select" id="variant-${product.id}">
-            ${options}
-          </select>
-
-          <div class="product-actions">
-            <input
-              class="quantity"
-              id="quantity-${product.id}"
-              type="number"
-              min="1"
-              max="${product.stock}"
-              value="1"
-              ${product.stock === 0 ? "disabled" : ""}
-            >
-
-            <button
-              class="add-button"
-              data-add="${product.id}"
-              ${product.stock === 0 ? "disabled" : ""}
-            >
-              Add to Cart
-            </button>
-          </div>
-
-          <button class="inquiry-button" data-inquiry="${product.id}">
-            Ask about this product on WhatsApp
-          </button>
-        </div>
-      </article>
-    `;
-  }).join("");
-
-  grid.querySelectorAll("[data-add]").forEach(button => {
-    button.addEventListener("click", () => addToCart(button.dataset.add));
-  });
-
-  grid.querySelectorAll("[data-inquiry]").forEach(button => {
-    button.addEventListener("click", () => {
-      const product = products.find(item => item.id === button.dataset.inquiry);
-      askAboutProduct(product);
-    });
-  });
-}
-
-function addToCart(productId) {
-  const product = products.find(item => item.id === productId);
-
-  const variant = document.getElementById(`variant-${productId}`).value;
-
-  const quantity = Math.max(
-    1,
-    Math.floor(Number(
-      document.getElementById(`quantity-${productId}`).value
-    ) || 1)
-  );
-
-  const key = `${productId}::${variant}`;
-  const current = cart.get(key)?.quantity || 0;
-
-  if (current + quantity > product.stock) {
-    alert(`Only ${product.stock} unit(s) are available.`);
-    return;
-  }
-
-  cart.set(key, {
-    productId,
-    variant,
-    quantity: current + quantity
-  });
-
-  updateCartCount();
-  openCart();
-}
-
-function updateCartCount() {
-  const total = [...cart.values()].reduce(
-    (sum, item) => sum + item.quantity,
-    0
-  );
-
-  document.getElementById("cart-count").textContent = total;
-}
-
-function openCart() {
-  document.getElementById("cart-modal").hidden = false;
-  renderCart();
-}
-
-function closeCart() {
-  document.getElementById("cart-modal").hidden = true;
-}
-
-function changeQuantity(key, delta) {
-  const item = cart.get(key);
-  if (!item) return;
-
-  const product = products.find(entry => entry.id === item.productId);
-  const next = item.quantity + delta;
-
-  if (next <= 0) {
-    cart.delete(key);
-  } else if (next <= product.stock) {
-    cart.set(key, { ...item, quantity: next });
-  } else {
-    alert(`Only ${product.stock} unit(s) are available.`);
-  }
-
-  updateCartCount();
-  renderCart();
-}
-
-function renderCart() {
-  const container = document.getElementById("cart-items");
-  const summary = document.getElementById("cart-summary");
-  const entries = [...cart.entries()];
-
-  if (!entries.length) {
-    container.innerHTML =
-      '<div class="empty-cart">Your bag is empty.</div>';
-    summary.innerHTML = "";
-    return;
-  }
-
-  container.innerHTML = entries.map(([key, item]) => {
-    const product = products.find(entry => entry.id === item.productId);
-
-    return `
-      <div class="cart-row">
-        <div>
-          <strong>${product.name}</strong>
-          <small>
-            ${item.variant}<br>
-            ${money(product.price)} each
-          </small>
-
-          <div class="cart-controls">
-            <button data-minus="${key}">−</button>
-            <span>${item.quantity}</span>
-            <button data-plus="${key}">+</button>
-            <button data-remove="${key}">Remove</button>
-          </div>
-        </div>
-
-        <b>${money(product.price * item.quantity)}</b>
-      </div>
-    `;
-  }).join("");
-
-  const subtotal = entries.reduce((sum, [, item]) => {
-    const product = products.find(entry => entry.id === item.productId);
-    return sum + product.price * item.quantity;
-  }, 0);
-
-  summary.innerHTML = `
-    <div class="cart-total">
-      <span>Subtotal</span>
-      <span>${money(subtotal)}</span>
-    </div>
-
-    <button class="checkout-button" id="checkout-whatsapp">
-      Checkout via WhatsApp
-    </button>
-
-    <p class="fine-print">
-      Delivery charges and payment details will be confirmed on WhatsApp.
-      Payment is not yet confirmed.
-    </p>
-  `;
-
-  document.querySelectorAll("[data-minus]").forEach(button => {
-    button.addEventListener("click", () =>
-      changeQuantity(button.dataset.minus, -1)
-    );
-  });
-
-  document.querySelectorAll("[data-plus]").forEach(button => {
-    button.addEventListener("click", () =>
-      changeQuantity(button.dataset.plus, 1)
-    );
-  });
-
-  document.querySelectorAll("[data-remove]").forEach(button => {
-    button.addEventListener("click", () => {
-      cart.delete(button.dataset.remove);
-      updateCartCount();
+    const removeButton = event.target.closest("[data-remove]");
+    if (removeButton) {
+      cart.delete(removeButton.dataset.remove);
       renderCart();
+      return;
+    }
+
+    const categoryLink = event.target.closest("[data-category-link]");
+    if (categoryLink) {
+      event.preventDefault();
+      selectedCategory = categoryLink.dataset.categoryLink;
+
+      document.querySelectorAll(".category-chip").forEach(chip => {
+        chip.classList.toggle(
+          "active",
+          chip.dataset.categoryLink === selectedCategory
+        );
+      });
+
+      renderProducts();
+
+      const mobileMenu = document.getElementById("mobile-menu");
+      if (mobileMenu) mobileMenu.hidden = true;
+      return;
+    }
+
+    if (event.target.closest("#open-cart")) {
+      openCart();
+      return;
+    }
+
+    if (event.target.closest("#close-cart")) {
+      closeCart();
+      return;
+    }
+
+    if (event.target.closest("#checkout-whatsapp")) {
+      checkoutWhatsApp();
+      return;
+    }
+
+    if (event.target.closest("#menu-toggle")) {
+      const mobileMenu = document.getElementById("mobile-menu");
+      if (mobileMenu) mobileMenu.hidden = !mobileMenu.hidden;
+    }
+  });
+
+  const search = document.getElementById("search");
+  if (search) {
+    search.addEventListener("input", event => {
+      searchTerm = event.target.value.trim().toLowerCase();
+      renderProducts();
     });
-  });
+  }
 
-  document.getElementById("checkout-whatsapp")
-    .addEventListener("click", checkout);
+  const modal = document.getElementById("cart-modal");
+  if (modal) {
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeCart();
+    });
+  }
 }
 
-function checkout() {
-  const entries = [...cart.values()];
-
-  const lines = entries.map(item => {
-    const product = products.find(entry => entry.id === item.productId);
-
-    return `• ${product.name} | ${item.variant} × ${item.quantity} = ${money(product.price * item.quantity)}`;
-  });
-
-  const subtotal = entries.reduce((sum, item) => {
-    const product = products.find(entry => entry.id === item.productId);
-    return sum + product.price * item.quantity;
-  }, 0);
-
-  const message = [
-    "Hello Morimora Baby Shop! I would like to place an order:",
-    "",
-    ...lines,
-    "",
-    `Subtotal: ${money(subtotal)}`,
-    "",
-    "Please confirm stock, delivery charges and payment details. Thank you!"
-  ].join("\n");
-
-  window.open(whatsappUrl(message), "_blank");
-}
-
-document.getElementById("search").addEventListener("input", () => {
+document.addEventListener("DOMContentLoaded", () => {
   renderProducts();
+  renderCart();
+  renderWeeklyOffer();
+  setupEvents();
+
+  setInterval(updateCountdown, 1000);
 });
 
-document.getElementById("open-cart").addEventListener("click", openCart);
-document.getElementById("close-cart").addEventListener("click", closeCart);
-
-document.getElementById("cart-modal").addEventListener("click", event => {
-  if (event.target.id === "cart-modal") closeCart();
-});
-
-document.getElementById("menu-toggle").addEventListener("click", () => {
-  const menu = document.getElementById("mobile-menu");
-  menu.hidden = !menu.hidden;
-});
-
-document.querySelectorAll("[data-category-link]").forEach(link => {
-  link.addEventListener("click", () => {
-    const category = link.dataset.categoryLink || "";
-
-    document.getElementById("search").value = "";
-
-    const filtered = category
-      ? products.filter(product => product.category === category)
-      : products;
-
-    renderProducts(filtered);
-
-    document.getElementById("mobile-menu").hidden = true;
-  });
-});
-
-renderWeeklyOffer();
-renderProducts();
-updateCartCount();
-updateCountdown();
-
-setInterval(updateCountdown, 1000);
